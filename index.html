@@ -493,7 +493,7 @@ h1 b:not(.mw){color:var(--app)}
   var gm=function(d){return d?d.slice(8,10)+'/'+d.slice(5,7):'';};
   var VISIBILI=5;
   function riga(a){return '<li class="'+(a.grave?'g':'')+'" data-isin="'+esc(a.isin)+'" data-nome="'+esc(a.nome)+'"><span class="avd">'+gm(a.data)+'</span>'+
-    '<span class="avf">'+esc(a.nome)+'</span><span class="avx">'+esc(a.testo)+(a.classi>1?' ('+a.classi+' classi di quota)':'')+'</span></li>';}
+    '<span class="avf">'+esc(a.nome)+'</span><span class="avx">'+esc(a.testo)+(a.classi>1?' ('+a.classi+' linee)':'')+'</span></li>';}
   var spiega='<details><summary>Cosa controllo</summary><div class="avnota">Ogni mattina confronto ETF, ETC ed ETN di Borsa Italiana con il giorno prima, su dati Morningstar: '+
     'rating degli analisti in calo, cambio di gestore dove c\'è, perdita di almeno due stelle o discesa a una stella, patrimonio sceso di oltre il 30% in un giorno, '+
     'strumenti che spariscono dal listino per due mattine (di solito delisting, fusione o sospensione). Gli avvisi restano qui 30 giorni. Il pallino rosso segna quelli da guardare subito.</div></details>';
