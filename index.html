@@ -384,7 +384,9 @@ h1 b:not(.mw){color:var(--app)}
 .avl li.g .avf::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--neg);margin:0 7px 1px 0;vertical-align:middle}
 .avl li:hover .avf{color:var(--accent)}
 .avplacca details{margin-top:4px}
-.avplacca summary{font-size:11.5px;color:var(--accent);cursor:pointer;padding:4px 0}
+.avplacca summary{font-size:11.5px;color:var(--accent);cursor:pointer;padding:4px 0;list-style:none}
+.avplacca summary::-webkit-details-marker{display:none}
+.avplacca details[open]>summary{color:var(--mut)}
 .avplacca .avvuoto{font-size:12.5px;color:var(--mut);padding:4px 0 6px}
 .avplacca .avnota{font-size:11px;color:var(--mut);line-height:1.45;padding:2px 0 4px}
 </style>
@@ -501,7 +503,7 @@ h1 b:not(.mw){color:var(--app)}
     if(!d||!d.aggiornato)h+='<div class="avvuoto">Il primo controllo parte domattina: da lì i cambiamenti degli ETF compaiono qui.</div>';
     else if(!av.length)h+='<div class="avvuoto">Nessun cambiamento negli ultimi 30 giorni.</div>';
     else{h+='<ul class="avl">'+av.slice(0,VISIBILI).map(riga).join('')+'</ul>';
-      if(av.length>VISIBILI)h+='<details><summary>Altri '+(av.length-VISIBILI)+' avvisi</summary><ul class="avl">'+av.slice(VISIBILI).map(riga).join('')+'</ul></details>';}
+      if(av.length>VISIBILI)var resto=av.length-VISIBILI;h+='<details><summary>'+(resto===1?'Un altro avviso':'Altri '+resto+' avvisi')+'</summary><ul class="avl">'+av.slice(VISIBILI).map(riga).join('')+'</ul></details>';}
     box.innerHTML=h+spiega;box.hidden=false;}
   box.addEventListener('click',function(e){var li=e.target.closest('li[data-isin]');if(!li)return;
     var isin=li.getAttribute('data-isin');
