@@ -9,20 +9,21 @@ const foto = (data, righe, extra = {}) => Object.assign({ data, n: Object.keys(r
 test('medaglia: nomi e numeri, dal migliore al peggiore', () => {
   assert.strictEqual(A.medaglia('Gold'), 5);
   assert.strictEqual(A.medaglia('Negative'), 1);
-  assert.strictEqual(A.medaglia('1'), 5);
-  assert.strictEqual(A.medaglia(5), 1);
+  assert.strictEqual(A.medaglia('7'), 5);
+  assert.strictEqual(A.medaglia(3), 1);
+  assert.strictEqual(A.medaglia('2'), null);
   assert.strictEqual(A.medaglia('boh'), null);
   assert.strictEqual(A.medaglia(null), null);
 });
 
 test('gestore, rating, stelle, patrimonio', () => {
   const ieri = foto('2026-12-10', {
-    LU1: { n: 'Alfa A', k: 'a', g: 'Rossi', m: 'Silver', s: 4, p: 100 },
+    LU1: { n: 'Alfa A', k: 'a', g: 'Rossi', m: '6', s: 4, p: 100 },
     LU2: { n: 'Beta', k: 'b', t: 6.5, s: 3, p: 5 },
     LU3: { n: 'Gamma', k: 'c', s: 3, p: 50 }
   });
   const oggi = foto('2026-12-11', {
-    LU1: { n: 'Alfa A', k: 'a', g: 'Bianchi', m: 'Neutral', s: 2, p: 60 },
+    LU1: { n: 'Alfa A', k: 'a', g: 'Bianchi', m: '4', s: 2, p: 60 },
     LU2: { n: 'Beta', k: 'b', t: 0.2, s: 3, p: 1 },
     LU3: { n: 'Gamma', k: 'c', s: 2, p: 45 }
   });

@@ -24,9 +24,11 @@ function medaglia(v) {
   if (v === null || v === undefined) return null;
   const s = String(v).trim().toLowerCase();
   if (MEDAGLIE[s]) return MEDAGLIE[s];
-  // numerico 1-5 (1 = Oro, 5 = Negativo, come lo espone lo screener)
+  // Lo screener lo dà come numero da 3 (Negativo) a 7 (Oro): verificato l'11/12/2026 sulle classi
+  // dello stesso fondo, dove quella più cara ha sempre il numero più basso. Il 2 (19 fondi) e gli
+  // altri valori non sono un giudizio: si ignorano.
   const n = +s;
-  if (Number.isInteger(n) && n >= 1 && n <= 5) return 6 - n;
+  if (Number.isInteger(n) && n >= 3 && n <= 7) return n - 2;
   return null;
 }
 
