@@ -103,6 +103,23 @@ bordo più chiaro: le curve non passano attraverso e il vetro non fa nebbia. Alo
 I **titoli di sezione** (`h2`) sono targhette chiare (`#d6ebe1`) con la scritta blu notte (`#0b1f33`):
 meno scritte in verde, più contrasto. Il verde resta per ciò che si tocca (link, voce attiva, pulsanti).
 
+### Le pagine a placche (11 dicembre 2026)
+
+Deciso da Corrado per tutta la suite (prima nel CRM, poi qui): **ogni pagina è una bacheca di placche**, zone
+affiancate come in una plancia, **mai più strisce** una sotto l'altra a tutta larghezza.
+
+- Una **placca** è una lastra (`.lastra.cr`) con una cosa sola dentro: un titolo a targhetta, il contenuto, al massimo
+  una riga di nota. Se dentro ci sono due argomenti, sono due placche.
+- Le placche stanno in una griglia (`display:grid`, colonne uguali, `gap` 14 px). La placca più importante va in cima e
+  può prendere tutta la larghezza; le altre due o tre per riga, di misure diverse se il contenuto lo chiede.
+- Le spiegazioni lunghe non stanno aperte: vanno in una **tendina** (`<details>`) che si apre solo cliccando.
+- Sul telefono (sotto 860–1000 px) le placche vanno una per riga, nello stesso ordine.
+- Regola d'oro: semplice. Meno placche piene meglio di tante mezze vuote.
+
+Dove: My Way · Mercati (asset class, poi il termometro con il disco e il grafico accanto e i segnali in tendina, poi il
+commento e il resto), My Way · Calendario (oggi in cima a tutta larghezza, gli altri giorni due per riga), Magüt ·
+Tattica (una placca per profilo), OICR ed ETF Monitor (filtri in una placca sopra la classifica).
+
 ## 4. Caratteri
 
 **Caratteri di sistema, niente da scaricare** (il CRM non può caricare niente da fuori,
