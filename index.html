@@ -389,6 +389,27 @@ h1 b:not(.mw){color:var(--app)}
 .avplacca details[open]>summary{color:var(--mut)}
 .avplacca .avvuoto{font-size:12.5px;color:var(--mut);padding:4px 0 6px}
 .avplacca .avnota{font-size:11px;color:var(--mut);line-height:1.45;padding:2px 0 4px}
+/* Una sola striscia in alto (11/12/2026, come My Way): niente colonna a sinistra sul PC. Nome e info, viste,
+   conteggio e data, app della suite a destra; i filtri stanno gia' nella placca sopra la classifica. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+:root{--side:0px;--maxw:1480px}
+body{padding-left:0}
+.side{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;position:sticky;top:0;bottom:auto;width:auto;min-height:52px;overflow:visible;padding:6px 20px;border-right:0;border-bottom:1px solid var(--line);background:rgba(8,18,14,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:40}
+.hrow{order:0;padding:0;gap:8px}
+h1{font-size:15px}
+.infob{width:22px;height:22px;font-size:12px}
+nav{order:1;flex-direction:row;gap:10px}
+.ng,.ng.all{display:flex;align-items:center;gap:4px;padding:0;border:0;background:none}
+.ngl{display:none}
+.ngb{flex-direction:row;gap:2px}
+nav button{padding:6px 10px;font-size:13px;white-space:nowrap}
+.ng.sel button.on,.ng.all button.on{box-shadow:inset 0 -2px 0 var(--accent)}
+.ng.all button.on{box-shadow:inset 0 -2px 0 var(--warn)}
+.ng.all{padding-left:10px;border-left:1px solid var(--line)}
+.hmeta{order:7;margin:0 0 0 auto;padding:0;display:flex;gap:8px;align-items:baseline}
+.suite{order:9;margin:0;padding:0;flex-wrap:nowrap}
+#cmpBar{left:16px}
+}
 </style>
 </head>
 <body>
