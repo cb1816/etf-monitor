@@ -1,0 +1,48 @@
+# Zona Avvisi (11/12/2026): ogni mattina confronta gli ETF con il giorno prima
+# e aggiorna data/avvisi.json (solo quel file). La fotografia del giorno prima
+# sta nella cache di GitHub, non nel repository: se la cache si perde, il giro
+# dopo riparte da una base nuova e salta un giorno di confronto.
+# Si lancia anche a mano da GitHub: Actions → Avvisi → Run workflow.
+name: Avvisi
+on:
+  schedule:
+    - cron: '20 5 * * *'   # 6:20 ora italiana d'inverno, 7:20 d'estate
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: avvisi
+  cancel-in-progress: false
+jobs:
+  avvisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fotografia del giorno prima
+        uses: actions/cache/restore@v4
+        with:
+          path: data/avvisi_stato.json
+          key: avvisi-stato-${{ github.run_id }}
+          restore-keys: avvisi-stato-
+      - name: Confronto
+        run: node tools/avvisi.js https://etf-monitor-italia.vercel.app
+      - name: Salva la fotografia di oggi
+        if: hashFiles('data/avvisi_stato.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/avvisi_stato.json
+          key: avvisi-stato-${{ github.run_id }}
+      - name: Pubblica gli avvisi
+        run: |
+          # autore Corrado, committente il bot di GitHub: Vercel (piano Hobby) pubblica solo
+          # i commit il cui autore è il titolare del progetto
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/avvisi.json
+          if git diff --cached --quiet; then echo "nessun cambiamento"; exit 0; fi
+          git commit --author="cb1816 <291466477+cb1816@users.noreply.github.com>" -m "Avvisi del $(date -u +%d/%m/%Y)"
+          git push
