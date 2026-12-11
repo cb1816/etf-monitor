@@ -129,3 +129,20 @@ prima di dire che è fatto.
    `<script>`, inietta `app.js` con `DATA` costruito da `data/snapshot.json` + `data/series.json`
    passati per `upgradeSnapshot()`. Al 25/08/2026: 33 test, 0 falliti. Se diventerà stabile, vale
    la pena committarlo.
+
+---
+
+## Zona Avvisi (11/12/2026)
+
+Placca in cima alla pagina con i cambiamenti degli ultimi 30 giorni: rating degli analisti Morningstar in calo,
+cambio di gestore dove Morningstar lo dà, stelle perse (almeno due, o discesa a una), patrimonio sceso di oltre il
+30% in un giorno, strumenti spariti dal listino per due mattine (delisting, fusione, sospensione).
+
+- `api/stato.js`: fotografia leggera del listino (nome, stelle, patrimonio, rating, gestore). I campi in prova che
+  Morningstar non dà vengono saltati; `visti` dice quanti ne sono arrivati.
+- `.github/workflows/avvisi.yml`: ogni mattina alle 6:20 (7:20 d'estate) lancia `tools/avvisi.js`, che confronta
+  `/api/stato` con la fotografia del giorno prima (nella cache di GitHub, non nel repository) e scrive **solo**
+  `data/avvisi.json` su `main`. Si lancia anche a mano: Actions → Avvisi → Run workflow.
+- `tools/avvisi.js` è uguale in OICR Monitor: se lo cambi qui, cambialo anche là.
+- Gli avvisi di Borsa Italiana non si leggono in automatico: la pagina «Avvisi di Borsa» è dietro una protezione
+  anti-robot (Cloudflare, 403). La sparizione dal listino la vede comunque Morningstar.
