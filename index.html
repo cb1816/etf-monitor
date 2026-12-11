@@ -479,7 +479,6 @@ nav button{padding:6px 10px;font-size:13px;white-space:nowrap}
     .catch(function(){fetch('data/snapshot.json').then(function(r){return r.json()}).then(function(d){d.meta.source+=' · snapshot offline';return d}).then(run)});
 })();
 </script>
-<a href="https://oicr-monitor.vercel.app" style="position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:14px;z-index:50;background:#1e293b;color:#e2e8f0;padding:8px 12px;border-radius:20px;font-size:12px;text-decoration:none;border:1px solid #334155">⇄ Fondi</a>
 <script>
 /* Filtri in placca (11/12/2026): sul PC il pannello dei filtri esce dalla colonna e va in una placca sopra la classifica;
    sul telefono e sul tablet torna nell'intestazione, dove si apre col tasto Filtri. app.js lo cerca per id: non cambia nulla. */
@@ -524,7 +523,7 @@ nav button{padding:6px 10px;font-size:13px;white-space:nowrap}
     if(!d||!d.aggiornato)h+='<div class="avvuoto">Il primo controllo parte domattina: da lì i cambiamenti degli ETF compaiono qui.</div>';
     else if(!av.length)h+='<div class="avvuoto">Nessun cambiamento negli ultimi 30 giorni.</div>';
     else{h+='<ul class="avl">'+av.slice(0,VISIBILI).map(riga).join('')+'</ul>';
-      if(av.length>VISIBILI)var resto=av.length-VISIBILI;h+='<details><summary>'+(resto===1?'Un altro avviso':'Altri '+resto+' avvisi')+'</summary><ul class="avl">'+av.slice(VISIBILI).map(riga).join('')+'</ul></details>';}
+      if(av.length>VISIBILI){var resto=av.length-VISIBILI;h+='<details><summary>'+(resto===1?'Un altro avviso':'Altri '+resto+' avvisi')+'</summary><ul class="avl">'+av.slice(VISIBILI).map(riga).join('')+'</ul></details>';}}
     box.innerHTML=h+spiega;box.hidden=false;}
   box.addEventListener('click',function(e){var li=e.target.closest('li[data-isin]');if(!li)return;
     var isin=li.getAttribute('data-isin');

@@ -45,4 +45,6 @@ jobs:
           git add data/avvisi.json
           if git diff --cached --quiet; then echo "nessun cambiamento"; exit 0; fi
           git commit --author="cb1816 <291466477+cb1816@users.noreply.github.com>" -m "Avvisi del $(date -u +%d/%m/%Y)"
-          git push
+          # se nel frattempo main è cambiato (un merge di Corrado), si riprende e si riprova: gli avvisi non si perdono
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q origin main; done
+          exit 1
