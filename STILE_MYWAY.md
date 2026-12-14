@@ -202,7 +202,7 @@ Tabella. Passaggi di 0,3 s quando una riga si accende, poi tutto fermo.
 
 | app | lastre | disco 3D | lastre che girano |
 |---|---|---|---|
-| My Way · Mercati | sì | sì: il clima (punteggio e soglie ±25) | sì: i sei riquadri in cima (sul retro si sceglie cosa mostrare); le asset class si girano in primo piano |
+| My Way · Mercati | sì, a placche | sì: il clima (punteggio e soglie ±25) | le asset class si girano in primo piano (i sei riquadri in cima sono stati tolti l'11/12/2026) |
 | My Way · Mercati, il mondo in diretta | sì | nessuno | nessuno: la mappa e il video si muovono da soli, perché sono dati veri (navi, televisione); la mappa chiara è portata al buio con un filtro |
 | Tutte le pagine · quadro di bordo | sì | nessuno | nessuno: è una barra fissa in cima, sempre uguale (quadro.js) |
 | My Way · Trend | sì | il globo dei temi gira per mostrare tutte le parole e si ferma quando lo tocchi (non è una misura) | le parole e le schede si girano in primo piano |
