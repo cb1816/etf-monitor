@@ -410,6 +410,20 @@ nav button{padding:6px 10px;font-size:13px;white-space:nowrap}
 .suite{order:9;margin:0;padding:0;flex-wrap:nowrap}
 #cmpBar{left:16px}
 }
+/* ===== Ciò che è attivo è oro (14/12/2026, Corrado: «ciò che è attivo è giallo»; STILE_MYWAY.md §5) =====
+   La vista scelta nella striscia (Classifica, Top / Flop, Categorie...) era smeraldo o topazio con un filo sotto:
+   ora è oro pieno come le altre scelte della suite, oro sotto il cursore. La testata della vista è una lastra come
+   le altre placche (prima velata di verde o di giallo secondo il gruppo); il gruppo lo dice la sua etichetta. */
+.ng button.on,.ng.sel button.on,.ng.all button.on{color:#1a1404!important;background:#f5c84c!important;border-color:#f5c84c!important;box-shadow:none!important;font-weight:700}
+.ng button:not(.on):hover,.ng button:not(.on):focus-visible{color:#f5c84c!important;background:rgba(245,200,76,.12)!important}
+.ng.sel,.ng.all{background:none!important}
+.ng,.ng.all{border-color:var(--lastra-bordo,rgba(160,230,205,.14))}
+.vhead.sel,.vhead.all{background:var(--lastra,#0a1511);border:1px solid var(--lastra-bordo,rgba(160,230,205,.14))}
+.vhead.sel .vlab,.vhead.all .vlab{color:var(--mut)}
+.vhead.all .sortrow .sc.on{border-color:#f5c84c}
+.cmpbtn{color:var(--txt);border-color:rgba(190,235,220,.24)}
+.cmpbtn:hover{color:#f5c84c;border-color:#f5c84c;background:rgba(245,200,76,.12)}
+.cmpbtn.on,.cmpbtn.on:hover{color:#1a1404;background:#f5c84c;border-color:#f5c84c}
 </style>
 </head>
 <body>
