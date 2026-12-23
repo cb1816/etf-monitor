@@ -77,6 +77,7 @@ async function giro(st, salva, f = fetch, pausa = PAUSA_MS) {
       await dorme(pausa);
     }
   }));
+  if (fermo instanceof Presto) st.fatti = {};   // il giro dopo si riparte da capo
   salva();
   if (fermo) throw fermo;
 }
