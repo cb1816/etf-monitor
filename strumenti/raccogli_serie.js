@@ -89,7 +89,7 @@ function confronta(vecchie, nuove, fineVecchia, fineNuova) {
   for (const k of Object.keys(nuove)) {
     if (!vecchie[k]) continue;
     const a = mens(vecchie[k]), b = mens(nuove[k]).slice(0, salto > 0 ? -salto : undefined);
-    for (let i = 1; i <= Math.min(a.length, b.length, 36); i++) d.push(Math.abs(a[a.length - i] - b[b.length - i]));
+    for (let i = 1; i <= Math.min(a.length, b.length, 36); i++) { const z = Math.abs(a[a.length - i] - b[b.length - i]); if (Number.isFinite(z)) d.push(z); }
   }
   d.sort((x, y) => x - y);
   return d.length ? d[d.length >> 1] : null;

@@ -17,3 +17,7 @@ test('si ferma se qualcosa non torna', () => {
   no({ serie: { ...insieme(1, 62), I3: '0.0,x' } });
   no({}, new Date('2027-01-05T10:00:00Z'));            // manca dicembre
 });
+test('strumenti appena nati e prodotti azzerati non bloccano', () => {
+  const x = { ...buona, serie: { ...buona.serie, N1: '0.0', L1: '0.0,-99.9,-100.0,-100.0' } };
+  assert.deepStrictEqual(verifica({ ...vecchia, serie: { ...vecchia.serie, L1: '0.0,-99.9,-100.0' } }, x, OGGI).errori, []);
+});

@@ -13,6 +13,7 @@ const mediana = a => { const v = [...a].sort((x, y) => x - y); return v.length ?
 const mens = s => { const v = s.split(',').map(Number); return v.slice(1).map((x, i) => ((1 + x / 100) / (1 + v[i] / 100) - 1) * 100); };
 
 function verifica(vecchia, nuova, oggi = new Date()) {   // { serie, api } per parte
+  // un solo punto = strumento appena nato; -100 = prodotto a leva azzerato: sono casi veri, non errori
   const errori = [], A = vecchia.serie, B = nuova.serie, a = RE.exec(vecchia.api), b = RE.exec(nuova.api);
   if (!a || !b) return { errori: ['SERIE_FINE non trovata'] };
   if (vecchia.api.replace(RE, '') !== nuova.api.replace(RE, '')) errori.push('api/data.js cambia anche fuori da SERIE_FINE');
@@ -21,20 +22,20 @@ function verifica(vecchia, nuova, oggi = new Date()) {   // { serie, api } per p
   if (!(salto > 0)) errori.push(`${mb} non e' piu' recente di ${ma}`);
   const isin = Object.keys(B), comuni = isin.filter(k => A[k]);
   if (isin.length < Object.keys(A).length * 0.9) errori.push(`le serie scendono da ${Object.keys(A).length} a ${isin.length}`);
-  const rotte = isin.filter(k => { const v = String(B[k]).split(','); return v.length < 2 || v.length > 61 || Number(v[0]) !== 0 || v.some(x => x === '' || !Number.isFinite(Number(x)) || Number(x) <= -100); });
+  const rotte = isin.filter(k => { const v = String(B[k]).split(','); return v.length > 61 || Number(v[0]) !== 0 || v.some(x => x === '' || !Number.isFinite(Number(x)) || Number(x) < -100); });
   if (rotte.length) errori.push(`${rotte.length} serie non leggibili (${rotte.slice(0, 3).join(', ')})`);
   let mediano = null, diverse = 0, ultimo = null;
   if (!rotte.length && salto > 0) {
     const tutti = [];
     for (const k of comuni) {
       const x = mens(A[k]), y = mens(B[k]).slice(0, -salto), m = Math.min(x.length, y.length, 36), d = [];
-      for (let i = 1; i <= m; i++) d.push(Math.abs(x[x.length - i] - y[y.length - i]));
+      for (let i = 1; i <= m; i++) { const z = Math.abs(x[x.length - i] - y[y.length - i]); if (Number.isFinite(z)) d.push(z); }
       if (d.length) { tutti.push(...d); if (mediana(d) > 0.5) diverse++; }
     }
     mediano = mediana(tutti);
     if (mediano === null || mediano > 0.3) errori.push(`negli stessi mesi le serie nuove non coincidono con le vecchie (scarto mediano ${mediano === null ? '–' : mediano.toFixed(2)})`);
     if (diverse > comuni.length * 0.05) errori.push(`${diverse} serie su ${comuni.length} sono cambiate nel passato`);
-    const u = isin.map(k => mens(B[k]).pop());
+    const u = isin.map(k => mens(B[k]).pop()).filter(Number.isFinite);
     ultimo = mediana(u);
     if (Math.abs(ultimo) > 15) errori.push(`rendimento mediano dell'ultimo mese ${ultimo.toFixed(1)}%: troppo grande per essere vero`);
     if (u.filter(x => x === 0).length > u.length * 0.3) errori.push('troppe serie ferme nell\'ultimo mese');
