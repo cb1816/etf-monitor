@@ -2,7 +2,7 @@
 # Aggiorna le serie storiche degli ETF fino all'ultimo mese chiuso e le propone su GitHub. Dal Mac:
 #   cd ~/etf-monitor && git pull && ./aggiorna_serie.sh
 # Puo' durare molte ore: Morningstar fa pause obbligate. Si puo' interrompere (Ctrl+C) e rilanciare: riprende da dove era.
-# Non pubblica niente: crea un ramo, e il merge lo fa Corrado.
+# Crea un ramo: GitHub lo ricontrolla e, se tutto torna, lo pubblica da solo (.github/workflows/serie.yml).
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.homebrew/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -28,6 +28,4 @@ git commit -q -m "Serie storiche degli ETF rigenerate fino all'ultimo mese chius
 trap - ERR
 git checkout -q main
 git push -q -u origin "$RAMO"
-URL="https://github.com/cb1816/etf-monitor/compare/main...$RAMO?expand=1"
-echo; echo "FATTO. Per pubblicare: apri la pagina, premi «Create pull request» e poi «Merge»."; echo "$URL"
-if [ "${SERIE_APRI:-si}" = "si" ] && command -v open >/dev/null; then open "$URL" || true; fi
+echo; echo "FATTO. GitHub ricontrolla le serie e le pubblica da solo: arriva un avviso."

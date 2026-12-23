@@ -1,5 +1,7 @@
 # Serie storiche (23/12/2026). Il Mac mini le raccoglie nei primi giorni del mese e manda un ramo "serie-AAAA-MM-GG-…".
-#  - quando il ramo arriva: apre la richiesta di modifica e avvisa Corrado, che preme Merge;
+#  - quando il ramo arriva: i controlli di main (verifica_serie.js) lo riguardano da capo. Se tutto torna si pubblica da solo e
+#    Corrado riceve un avviso; se qualcosa non torna non si pubblica niente e si apre una richiesta di modifica col motivo.
+#    Deciso da Corrado il 23/12/2026, solo per i file di dati delle serie: tutto il resto lo unisce sempre lui.
 #  - il 13 del mese: se le serie non sono all'ultimo mese chiuso, apre un avviso. Funziona anche a Mac spento.
 name: Serie
 on:
@@ -9,24 +11,33 @@ on:
     - cron: '23 7 13 * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
   issues: write
+concurrency:
+  group: serie
+  cancel-in-progress: false
 env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 jobs:
-  proposta:
-    if: github.event_name == 'push'
+  pubblica:
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       RAMO: ${{ github.ref_name }}
+      FILE: data/series.json api/data.js
     steps:
-      - run: |
-          testo="@cb1816 le serie storiche sono pronte, gia' controllate dal Mac mini. Per pubblicarle premi Merge."
-          gh pr create --base main --head "$RAMO" --title "Serie storiche aggiornate" --body "$testo" ||
-            gh issue create --title "Serie storiche pronte da pubblicare" --body "$testo Apri https://github.com/$GH_REPO/compare/main...$RAMO?expand=1, poi Create pull request e Merge."
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Controlla e pubblica
+        run: bash .github/serie_pubblica.sh
   controllo:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
@@ -40,5 +51,5 @@ jobs:
           aperto=$(gh issue list --state open --search "Serie storiche ferme in:title" --json number -q '.[0].number // empty')
           echo "serie fino a $mese, atteso $atteso"
           if [[ "$mese" < "$atteso" ]]; then
-            [[ -n "$aperto" ]] || gh issue create --title "Serie storiche ferme a $mese" --body "@cb1816 il Mac mini non ha aggiornato le serie, oppure c'e' una proposta che aspetta il Merge. Attese fino a $atteso."
+            [[ -n "$aperto" ]] || gh issue create --title "Serie storiche ferme a $mese" --body "@cb1816 il Mac mini non ha aggiornato le serie, oppure i controlli le hanno fermate. Attese fino a $atteso."
           elif [[ -n "$aperto" ]]; then gh issue close "$aperto" --comment "Aggiornate fino a $mese."; fi
