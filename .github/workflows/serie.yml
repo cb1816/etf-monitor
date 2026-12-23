@@ -1,0 +1,44 @@
+# Serie storiche (23/12/2026). Il Mac mini le raccoglie nei primi giorni del mese e manda un ramo "serie-AAAA-MM-GG-…".
+#  - quando il ramo arriva: apre la richiesta di modifica e avvisa Corrado, che preme Merge;
+#  - il 13 del mese: se le serie non sono all'ultimo mese chiuso, apre un avviso. Funziona anche a Mac spento.
+name: Serie
+on:
+  push:
+    branches: ['serie-2*']
+  schedule:
+    - cron: '23 7 13 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  proposta:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RAMO: ${{ github.ref_name }}
+    steps:
+      - run: |
+          testo="@cb1816 le serie storiche sono pronte, gia' controllate dal Mac mini. Per pubblicarle premi Merge."
+          gh pr create --base main --head "$RAMO" --title "Serie storiche aggiornate" --body "$testo" ||
+            gh issue create --title "Serie storiche pronte da pubblicare" --body "$testo Apri https://github.com/$GH_REPO/compare/main...$RAMO?expand=1, poi Create pull request e Merge."
+  controllo:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          fine=$(sed -nE "s/^const SERIE_FINE = '([^']+)';.*/\1/p" api/data.js)
+          case "$fine" in */*) mese="${fine:6:4}-${fine:3:2}";; *) mese="${fine:0:7}";; esac
+          atteso=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          aperto=$(gh issue list --state open --search "Serie storiche ferme in:title" --json number -q '.[0].number // empty')
+          echo "serie fino a $mese, atteso $atteso"
+          if [[ "$mese" < "$atteso" ]]; then
+            [[ -n "$aperto" ]] || gh issue create --title "Serie storiche ferme a $mese" --body "@cb1816 il Mac mini non ha aggiornato le serie, oppure c'e' una proposta che aspetta il Merge. Attese fino a $atteso."
+          elif [[ -n "$aperto" ]]; then gh issue close "$aperto" --comment "Aggiornate fino a $mese."; fi
