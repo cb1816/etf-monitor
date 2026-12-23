@@ -19,7 +19,7 @@ const { calcolaRepliche } = require('./_gruppi.js');
 /* Fine delle serie storiche di data/series.json. Il file e' STATICO e non porta le date:
    le coppie e i grafici della scheda si fermano qui, non all'ultimo aggiornamento.
    Dal 23/12/2026 questa riga la scrive ./aggiorna_serie.sh insieme alle serie. */
-const SERIE_FINE = '31/10/2026';
+const SERIE_FINE = '30/11/2026';
 
 const API = 'https://lt.morningstar.com/api/rest.svc/9vehuxllxs/security/screener';
 const DATAPOINTS = [
