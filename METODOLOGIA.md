@@ -457,6 +457,13 @@ raccolta (24/07/2026) finiva al 30/06/2026; la rigenerazione del 22/11/2026 fini
 **Dal 23/12/2026 l'aggiornamento e' mensile e automatico**: `./aggiorna_serie.sh`, lanciato dal Mac mini, raccoglie, controlla
 contro le serie vecchie, scrive `series.json` e `SERIE_FINE` su un ramo; `.github/workflows/serie.yml` le ricontrolla
 (`strumenti/verifica_serie.js`) e, se tutto torna, le pubblica da solo; altrimenti apre una richiesta di modifica. Quanto segue racconta la raccolta del 22/11.
+
+**Cambio dello storico (23/12/2026).** Morningstar ha cambiato i dati di tutti i mesi passati (scarto mediano 0,36 punti al mese),
+con ogni probabilita' dal prezzo di Borsa al NAV; molte serie ora partono prima della quotazione. Accettato dopo il controllo su
+tutto l'universo: contro i rendimenti ufficiali dello screener al 27/07/2026 lo scarto mediano scende da 0,71 a 0,47 punti a 1 anno
+e da 0,17 a 0,11 a 3 anni. Restano una cinquantina di serie anomale (oltre 10 punti a 1 anno), tante quante prima: 32 nuove, fra cui
+alcuni HSBC Paris Aligned, e 24 risolte.
+
 Script: `strumenti/raccogli_serie.js`. Concorrenza 4: il 22/11 sono passate 2.582 richieste senza nessun 429.
 Controllo fatto prima di sostituire il file: nel tratto comune le serie nuove coincidono con le vecchie
 (1.121 su 1.128 entro 0,5 pt; le 7 eccezioni sono tratti piatti del file vecchio, ora con i prezzi

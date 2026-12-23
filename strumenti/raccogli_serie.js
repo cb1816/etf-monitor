@@ -10,8 +10,8 @@ const path = require('path');
 
 const RADICE = path.join(__dirname, '..');
 const SCREENER = 'https://lt.morningstar.com/api/rest.svc/9vehuxllxs/security/screener';
-// 1c6qh1t6k9 e' il canale con cui sono state raccolte tutte le serie degli ETF. Il 23/12/2026 con quello dei fondi
-// (9vehuxllxs) i rendimenti mensili uscivano diversi (scarto mediano 0,68 punti): non cambiarlo senza rifare il confronto.
+// I due canali (1c6qh1t6k9 e 9vehuxllxs) danno gli stessi numeri. Fra il 22/11 e il 23/12/2026 Morningstar ha cambiato lo
+// storico degli ETF, con ogni probabilita' dal prezzo di Borsa al NAV: vedi METODOLOGIA.md §12.
 const SERIE = 'https://lt.morningstar.com/api/rest.svc/timeseries_cumulativereturn/1c6qh1t6k9';
 const UNIVERSO = 'ETEXG$XMIL';
 const HEADERS = require('../api/data.js').HEADERS;
