@@ -10,7 +10,9 @@ const path = require('path');
 
 const RADICE = path.join(__dirname, '..');
 const SCREENER = 'https://lt.morningstar.com/api/rest.svc/9vehuxllxs/security/screener';
-const SERIE = 'https://lt.morningstar.com/api/rest.svc/timeseries_cumulativereturn/9vehuxllxs';
+// 1c6qh1t6k9 e' il canale con cui sono state raccolte tutte le serie degli ETF. Il 23/12/2026 con quello dei fondi
+// (9vehuxllxs) i rendimenti mensili uscivano diversi (scarto mediano 0,68 punti): non cambiarlo senza rifare il confronto.
+const SERIE = 'https://lt.morningstar.com/api/rest.svc/timeseries_cumulativereturn/1c6qh1t6k9';
 const UNIVERSO = 'ETEXG$XMIL';
 const HEADERS = require('../api/data.js').HEADERS;
 const UNIVERSO_MIN = 2000, CORSIE = 3, PAUSA_MS = 250;
@@ -48,7 +50,7 @@ async function leggi(url, f) {
   try { return JSON.parse(t || '[]'); } catch (e) { throw new Fermo('risposta non leggibile'); }
 }
 
-async function giro(st, salva, f = fetch, pausa = PAUSA_MS) {
+async function giro(st, salva, f = fetch, pausa = PAUSA_MS, prova = null) {
   if (!st.isin) {   // elenco degli strumenti: la prima riga di ogni ISIN, come api/data.js
     const righe = [];
     for (let p = 1; p <= 3; p++) {
@@ -73,6 +75,7 @@ async function giro(st, salva, f = fetch, pausa = PAUSA_MS) {
       } catch (e) { if (e instanceof Fermo) { fermo = fermo || e; return; } st.fatti[k] = { scarto: e.message }; }
       if (st.fatti[k].scarto === 'finisce prima') indietro++;
       if (n + 1 === PROVA && indietro > PROVA * 0.7) { fermo = new Presto(`Morningstar non ha ancora i dati di ${st.fine.slice(0, 7)}`); return; }
+      if (n + 1 === PROVA * 5 && prova) { const e = prova(); if (e) { fermo = new Error(e); return; } }
       if (++n % 50 === 0) { salva(); console.log(`  ${Object.keys(st.fatti).length} di ${st.isin.length}`); }
       await dorme(pausa);
     }
@@ -114,7 +117,7 @@ async function main() {
   let st = fs.existsSync(fileStato) ? JSON.parse(fs.readFileSync(fileStato, 'utf8')) : null;
   const applica = process.argv.includes('--applica');
   if (applica && !st) throw new Error('niente da applicare: prima la raccolta');
-  if (!applica && (!st || st.fine !== w.fine)) st = { ...w, isin: null, id: {}, fatti: {} };   // mese nuovo: si riparte
+  if (!applica && (!st || st.fine !== w.fine || st.fonte !== SERIE)) st = { ...w, fonte: SERIE, isin: null, id: {}, fatti: {} };   // mese nuovo: si riparte
   const oggi = new Date().toISOString().slice(0, 10);
   if (!applica && st.giorno !== oggi) {   // un altro giorno: chi era indietro o vuoto si richiede di nuovo
     for (const k of Object.keys(st.fatti)) if (['finisce prima', 'vuota'].includes(st.fatti[k].scarto)) delete st.fatti[k];
@@ -122,11 +125,17 @@ async function main() {
   }
   const salva = () => { fs.writeFileSync(fileStato + '.tmp', JSON.stringify(st)); fs.renameSync(fileStato + '.tmp', fileStato); };
 
+  const fineVecchia = /const SERIE_FINE = '(\d{2})\/(\d{2})\/(\d{4})';/.exec(fs.readFileSync(fileApi, 'utf8'));
+  const prova = () => {   // dopo 300 strumenti: se i mesi in comune non coincidono, inutile scaricare gli altri
+    const n = Object.fromEntries(Object.entries(st.fatti).filter(([, x]) => x.serie).map(([k, x]) => [k, x.serie]));
+    const d = fineVecchia && confronta(vecchie, n, `${fineVecchia[3]}-${fineVecchia[2]}-${fineVecchia[1]}`, st.fine);
+    return d !== null && d > SCARTO_MAX ? `i primi ${Object.keys(n).length} strumenti non coincidono con le serie vecchie negli stessi mesi (scarto mediano ${d.toFixed(2)} punti): mi fermo subito` : null;
+  };
   if (!applica) {
     console.log(`Serie da ${st.inizio} a ${st.fine}: ${st.isin ? st.isin.length : 'tutti gli'} strumenti, gia' fatti ${Object.keys(st.fatti).length}`);
     for (let attese = 0; ;) {
       const prima = Object.keys(st.fatti).length;
-      try { await giro(st, salva); break; } catch (e) {
+      try { await giro(st, salva, fetch, PAUSA_MS, prova); break; } catch (e) {
         if (!(e instanceof Fermo)) throw e;
         attese = Object.keys(st.fatti).length > prima ? 1 : attese + 1;
         if (attese > ATTESE_MAX) throw new Error('Morningstar non risponde da 48 ore: ' + e.message);
